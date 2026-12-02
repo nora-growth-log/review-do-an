@@ -1016,6 +1016,44 @@ const db = firebase.firestore();
     initScoreButtons();
     addPriceRow();
     populateRestaurantDropdown();
+    // Đăng nhập bằng Email/Password
+window.loginUser = async function () {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+    message.textContent = "";
+  } catch (error) {
+    message.textContent = "Đăng nhập thất bại: " + error.message;
+  }
+};
+
+// Đăng ký tài khoản mới
+window.registerUser = async function () {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  try {
+    await auth.createUserWithEmailAndPassword(email, password);
+    message.textContent = "";
+  } catch (error) {
+    message.textContent = "Đăng ký thất bại: " + error.message;
+  }
+};
+
+// Theo dõi trạng thái đăng nhập
+auth.onAuthStateChanged(function (user) {
+  const authScreen = document.getElementById("authScreen");
+
+  if (user) {
+    authScreen.style.display = "none";
+  } else {
+    authScreen.style.display = "flex";
+  }
+});
   </script>
 </body>
   <!-- Màn hình đăng nhập -->
