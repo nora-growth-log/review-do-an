@@ -1018,4 +1018,29 @@ const db = firebase.firestore();
     populateRestaurantDropdown();
   </script>
 </body>
+  <!-- Màn hình đăng nhập -->
+<div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-100 p-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+    <h2 class="mb-2 text-2xl font-bold text-center">🍜 Review quán ăn</h2>
+    <p class="mb-6 text-center text-gray-500">Đăng nhập để lưu và xem đánh giá của bạn</p>
+
+    <input id="authEmail" type="email" placeholder="Email"
+      class="mb-3 w-full rounded-lg border p-3">
+
+    <input id="authPassword" type="password" placeholder="Mật khẩu"
+      class="mb-4 w-full rounded-lg border p-3">
+
+    <button onclick="loginUser()"
+      class="mb-3 w-full rounded-lg bg-orange-500 p-3 font-semibold text-white">
+      Đăng nhập
+    </button>
+
+    <button onclick="registerUser()"
+      class="w-full rounded-lg border border-orange-500 p-3 font-semibold text-orange-600">
+      Tạo tài khoản mới
+    </button>
+
+    <p id="authMessage" class="mt-4 text-center text-sm text-red-500"></p>
+  </div>
+</div>
 </html>
