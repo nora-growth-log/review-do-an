@@ -369,6 +369,20 @@
 
   <script>
     const STORAGE_KEY = 'review_quan_an_data_v1';
+    const firebaseConfig = {
+  apiKey: "AIzaSyCK23Tr1j8fTiA9959kf4g45-Jnh-CBvN4",
+  authDomain: "reviewdoan.firebaseapp.com",
+  projectId: "reviewdoan",
+  storageBucket: "reviewdoan.firebasestorage.app",
+  messagingSenderId: "920472740067",
+  appId: "1:920472740067:web:6d9e5328c30c1a0196a5d6",
+  measurementId: "G-FP3BG5VBKJ"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
 
     const SAMPLE_DATA = [
       {
