@@ -711,7 +711,7 @@ $('importFile').onchange=async e=>{
     const j=JSON.parse(await f.text()); if(!j||!Array.isArray(j.quans)) throw new Error('File không đúng định dạng');
     const have=new Set(quans.map(q=>q.id)); const todo=j.quans.filter(x=>x&&x.id&&x.data&&!have.has(x.id));
     msg.textContent=`Đang nhập ${todo.length} quán…`;
-    for(let i=0;i<todo.length;i+=400){ const b=fs.batch(); todo.slice(i,i+400).forEach(x=>b.set(userRoot.collection('quan').doc(x.id),x.data)); await b.commit(); msg.textContent=`Đã nhập ${Math.min(i+400,todo.length)}/${todo.length} quán…`; }
+    for(let i=0;i<todo.length;i+=400){ const b=fs.batch(); todo.slice(i,i+400).forEach(x=>b.set(db.collection('quan').doc(x.id),x.data)); await b.commit(); msg.textContent=`Đã nhập ${Math.min(i+400,todo.length)}/${todo.length} quán…`; }
     if(Array.isArray(j.cats)&&j.cats.length){ const merged=[...new Set([...cats,...j.cats])]; await db.doc('settings/categories').set({list:merged,updatedAt:Date.now()}); }
     msg.textContent=`✅ Đã nhập ${todo.length} quán`+(j.quans.length-todo.length?` (bỏ qua ${j.quans.length-todo.length} quán đã có)`:'')+'.'; toast('Nhập xong ✓');
   }catch(err){ msg.textContent='Không nhập được: '+(err.message||err.code); }
@@ -783,7 +783,9 @@ try{ fs.settings({ignoreUndefinedProperties:true,merge:true}); }catch(e){}
 let userRoot=null, unsubs=[];
 function makeDb(uid){
   userRoot=fs.collection('users').doc(uid);
-  return { collection:p=>userRoot.collection(p), doc:p=>{ const [c,d]=p.split('/'); return userRoot.collection(c).doc(d); } };
+  // Firestore rules chỉ cho phép users/{uid}/reviews/{id}: quán lưu ở reviews/{id}, cài đặt ở reviews/__<tên>
+  const col=userRoot.collection('reviews');
+  return { collection:()=>col, doc:p=>col.doc('__'+p.replace('/','_')) };
 }
 const lgMsg=t=>{$('loginMsg').textContent=t;};
 const errVi=e=>({'auth/invalid-email':'Email không hợp lệ','auth/missing-password':'Chưa nhập mật khẩu','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự','auth/email-already-in-use':'Email này đã có tài khoản, hãy đăng nhập','auth/invalid-credential':'Sai email hoặc mật khẩu','auth/wrong-password':'Sai email hoặc mật khẩu','auth/user-not-found':'Chưa có tài khoản với email này','auth/too-many-requests':'Thử quá nhiều lần, đợi một lát nhé','auth/network-request-failed':'Không có mạng'}[e.code]||e.message);
@@ -802,7 +804,7 @@ auth.onAuthStateChanged(user=>{
   const banner=$('banner');
   const slow=setTimeout(()=>{banner.textContent='Đang tải dữ liệu chậm…';banner.style.display='block';},10000);
   unsubs.push(db.collection('quan').onSnapshot(s=>{
-    quans=s.docs.map(d=>({id:d.id,...clone(d.data())})); rebuildMons(); renderAll();
+    quans=s.docs.filter(d=>!d.id.startsWith('__')).map(d=>({id:d.id,...clone(d.data())})); rebuildMons(); renderAll();
     if(!s.metadata.fromCache){ clearTimeout(slow); banner.style.display='none'; }
   }, e=>{ clearTimeout(slow); banner.textContent='Lỗi đọc dữ liệu: '+(e.message||e.code); banner.style.display='block'; }));
   unsubs.push(db.doc('settings/categories').onSnapshot(s=>{ const d=s.exists&&s.data(); if(d&&d.list&&d.list.length){ cats=d.list.slice(); renderAll(); if(view==='add') chipSel($('mLoai'),cats,'loai',''); } }, ()=>{}));
