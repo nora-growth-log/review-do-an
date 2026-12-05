@@ -1,10 +1,5 @@
-rules_version = '2';
-
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId}/reviews/{reviewId} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == userId;
-    }
-  }
+// Khối cần THÊM vào luật Firestore của project nora-apps
+// (đặt bên trong: match /databases/{database}/documents { ... })
+match /users/{userId}/reviews/{reviewId} {
+  allow read, write: if request.auth != null && request.auth.uid == userId;
 }
