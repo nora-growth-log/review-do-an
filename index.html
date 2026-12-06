@@ -278,6 +278,8 @@
       <button class="btn" id="exportBtn">Tải file sao lưu</button>
       <button class="btn sec" id="importBtn" style="margin-top:8px">Nhập từ file sao lưu</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      <button class="btn sec" id="pasteBtn" style="margin-top:8px">Dán dữ liệu đã sao chép</button>
+      <div id="pasteBox" class="hidden" style="margin-top:8px"><textarea id="pasteText" placeholder="Dán dữ liệu vào đây" style="min-height:90px"></textarea><button class="btn" id="pasteGo" style="margin-top:6px">Nhập</button></div>
       <div class="meta" id="importMsg" style="margin-top:8px"></div>
     </div>
     <div class="card"><div class="meta" id="whoami" style="margin-bottom:10px"></div><button class="btn danger" id="logoutBtn">Đăng xuất</button></div>
@@ -705,10 +707,13 @@ $('exportBtn').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('Đã tải file ✓');
 };
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{
-  const f=e.target.files[0]; e.target.value=''; if(!f||!db) return; const msg=$('importMsg');
+$('importFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importText(await f.text()); };
+$('pasteBtn').onclick=()=>$('pasteBox').classList.toggle('hidden');
+$('pasteGo').onclick=()=>{ const t=$('pasteText').value.trim(); if(t) importText(t); };
+async function importText(txt){
+  if(!db) return; const msg=$('importMsg');
   try{
-    const j=JSON.parse(await f.text()); if(!j||!Array.isArray(j.quans)) throw new Error('File không đúng định dạng');
+    const j=JSON.parse(txt); if(!j||!Array.isArray(j.quans)) throw new Error('File không đúng định dạng');
     const have=new Set(quans.map(q=>q.id)); const todo=j.quans.filter(x=>x&&x.id&&x.data&&!have.has(x.id));
     msg.textContent=`Đang nhập ${todo.length} quán…`;
     for(let i=0;i<todo.length;i+=400){ const b=fs.batch(); todo.slice(i,i+400).forEach(x=>b.set(db.collection('quan').doc(x.id),x.data)); await b.commit(); msg.textContent=`Đã nhập ${Math.min(i+400,todo.length)}/${todo.length} quán…`; }
