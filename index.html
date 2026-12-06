@@ -235,6 +235,8 @@
         <button class="link" id="editCats" style="margin-left:auto">Sửa loại món</button></h2>
       <label>Tên món *</label>
       <input id="mTen" placeholder="VD: Bún bò đặc biệt, Trà sữa size L">
+      <label>Chú thích <span style="font-weight:400;color:var(--muted)">(không bắt buộc)</span></label>
+      <input id="mChuThich" placeholder="VD: ít ngọt, thêm topping, chỉ bán buổi sáng">
       <label>Loại món *</label>
       <div class="chips" id="mLoai"></div>
       <div id="catEditor" class="hidden" style="margin-top:12px">
@@ -418,7 +420,7 @@ function renderList(){
     if(F.loai && !r.loais.includes(F.loai)) return false;
     if(F.phuong && phuongOf(r.q)!==F.phuong) return false;
     if(F.gia){ const g=GIA.find(x=>x.k===F.gia); const p=r.best?.gia; if(p==null||p<g.min||p>=g.max) return false; }
-    if(qq){ r.hits=r.ms.filter(m=>norm(m.ten).includes(qq)).sort((a,b)=>(b.diem??-1)-(a.diem??-1)); const hay=norm(r.q.ten+' '+phuongOf(r.q)+' '+(r.q.diaChi||'')); if(!r.hits.length&&!hay.includes(qq)) return false; }
+    if(qq){ r.hits=r.ms.filter(m=>norm(m.ten+' '+(m.chuThich||'')).includes(qq)).sort((a,b)=>(b.diem??-1)-(a.diem??-1)); const hay=norm(r.q.ten+' '+phuongOf(r.q)+' '+(r.q.diaChi||'')); if(!r.hits.length&&!hay.includes(qq)) return false; }
     return true;
   });
   const S={diem:(a,b)=>((b.diem??-1)-(a.diem??-1))||((b.avg??-1)-(a.avg??-1))||((a.best?.gia??1e12)-(b.best?.gia??1e12)),
@@ -435,7 +437,7 @@ function renderList(){
     return `<div class="stk" data-id="${r.q.id}">
       <div class="ico" style="background:${bg}">${ic}</div>
       <div class="bd"><div class="nm">${esc(r.q.ten)}</div>
-      ${r.hits&&r.hits.length?`<div class="hits">${r.hits.slice(0,2).map(m=>`<div><span class="hs ${scoreCls(m.diem)}">${m.diem??'–'}</span><span style="min-width:0">${esc(m.ten)}</span></div>`).join('')}${r.hits.length>2?`<div class="meta">+ ${r.hits.length-2} món khác</div>`:''}</div>`:''}
+      ${r.hits&&r.hits.length?`<div class="hits">${r.hits.slice(0,2).map(m=>`<div><span class="hs ${scoreCls(m.diem)}">${m.diem??'–'}</span><span style="min-width:0">${esc(m.ten)}${m.chuThich?`<div class="meta" style="font-size:12.5px;font-weight:400">${esc(m.chuThich)}</div>`:''}</span></div>`).join('')}${r.hits.length>2?`<div class="meta">+ ${r.hits.length-2} món khác</div>`:''}</div>`:''}
       </div>
     </div>`;}).join('')+
     (rows.length>listLimit?`<button class="ghost" id="more">Xem thêm ${Math.min(40,rows.length-listLimit)} quán</button>`:'');
@@ -463,7 +465,7 @@ function openQuan(id){
     <div class="card">
       <h2><span class="dot" style="background:var(--lav-d)"></span>Món đã ăn</h2>
       <div id="monList">${ms.length?ms.map(m=>`<div class="mon" style="display:block" data-id="${m.id}">
-        <div class="hd"><span class="drag" title="Kéo để đổi thứ tự">⋮⋮</span><div class="sc ${scoreCls(m.diem)}">${m.diem??'–'}</div><div style="font-weight:800;min-width:0">${esc(m.ten)}</div><span class="chev">▾</span></div>
+        <div class="hd"><span class="drag" title="Kéo để đổi thứ tự">⋮⋮</span><div class="sc ${scoreCls(m.diem)}">${m.diem??'–'}</div><div style="font-weight:800;min-width:0">${esc(m.ten)}${m.chuThich?`<div class="meta" style="font-size:12.5px;font-weight:400">${esc(m.chuThich)}</div>`:''}</div><span class="chev">▾</span></div>
         <div class="more">
           ${priceHTML(m)}
           ${m.nhanXet?`<div style="font-size:14px;margin-top:4px">${nl(m.nhanXet)}</div>`:''}
@@ -522,7 +524,7 @@ function setQuanFields(q){
 }
 function setMonFields(m){
   const first=m?priceRows(m)[0]:null;
-  $('mTen').value=m?.ten||''; $('sizeRows').innerHTML=''; (m?priceRows(m):[{}]).forEach(r=>addSizeRow(r));
+  $('mTen').value=m?.ten||''; $('mChuThich').value=m?.chuThich||''; $('sizeRows').innerHTML=''; (m?priceRows(m):[{}]).forEach(r=>addSizeRow(r));
   $('mNhanXet').value=m?.nhanXet||''; A.loai=m?.loai||''; A.diem=m?.diem||0;
   chipSel($('mLoai'),cats,'loai',''); renderScore();
 }
@@ -610,7 +612,7 @@ $('saveBtn').onclick=async()=>{
       q.mons=q.mons||[];
       const i=A.monId?q.mons.findIndex(m=>m.id===A.monId):-1;
       const old=i>=0?q.mons[i]:{id:newId('m'),createdAt:Date.now()};
-      const m={...old,ten:$('mTen').value.trim(),loai:A.loai,diem:A.diem||null,nhanXet:$('mNhanXet').value.trim(),updatedAt:Date.now()};
+      const m={...old,ten:$('mTen').value.trim(),chuThich:$('mChuThich').value.trim(),loai:A.loai,diem:A.diem||null,nhanXet:$('mNhanXet').value.trim(),updatedAt:Date.now()};
       delete m.giaQuan; delete m.giaGrab; delete m.giaSPF; delete m.sizes;
       delete m.gia;
       if(SZ.length){ const f=SZ[0];
@@ -667,7 +669,7 @@ function renderCmp(){
     const v=x.m.diem/(x.m.gia/10000); const isBest=cheapest&&x===cheapest;
     return `<div class="cmp ${isBest?'best':''}" data-id="${x.q.id}" style="cursor:pointer">
       <div class="rank">${i+1}</div>
-      <div style="min-width:0"><div style="font-weight:900">${esc(x.m.ten)}</div>
+      <div style="min-width:0"><div style="font-weight:900">${esc(x.m.ten)}</div>${x.m.chuThich?`<div class="meta" style="font-size:12.5px">${esc(x.m.chuThich)}</div>`:''}
         <div class="meta">${esc(x.q.ten)}</div>
         ${priceHTML(x.m,true)}
         <div class="tags">${x.m.diem>=top-1?'<span class="tag mint">Ngon top đầu</span>':''}${Math.abs(v-maxV)<1e-9?'<span class="tag yel">Đáng tiền nhất</span>':''}${isBest?'<span class="tag peach">Rẻ nhất nhóm ngon</span>':''}</div></div>
